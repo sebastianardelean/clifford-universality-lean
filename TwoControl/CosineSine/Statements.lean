@@ -1,9 +1,15 @@
-import TwoControl.CosineSine.Definitions
-import TwoControl.KronHelpers
-import TwoControl.StateHelpers
-import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+module
+
+public import TwoControl.CosineSine.Definitions
+public import TwoControl.KronHelpers
+public import TwoControl.StateHelpers
+public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+
+@[expose] public section
+
+set_option maxRecDepth 4096
 
 open scoped ComplexOrder
 open Matrix
@@ -21,10 +27,14 @@ private lemma blockify_kron_right_two (A B : Square 2) :
         (A 1 1 • B) := by
   ext i j
   rcases i with i | i <;> rcases j with j | j
-  · simpa [blockify] using (TwoControl.kron_apply (A := A) (B := B) 0 i 0 j)
-  · simpa [blockify] using (TwoControl.kron_apply (A := A) (B := B) 0 i 1 j)
-  · simpa [blockify] using (TwoControl.kron_apply (A := A) (B := B) 1 i 0 j)
-  · simpa [blockify] using (TwoControl.kron_apply (A := A) (B := B) 1 i 1 j)
+  · change (A ⊗ₖ B) (finProdFinEquiv (0, i)) (finProdFinEquiv (0, j)) = A 0 0 * B i j
+    exact TwoControl.kron_apply A B 0 i 0 j
+  · change (A ⊗ₖ B) (finProdFinEquiv (0, i)) (finProdFinEquiv (1, j)) = A 0 1 * B i j
+    exact TwoControl.kron_apply A B 0 i 1 j
+  · change (A ⊗ₖ B) (finProdFinEquiv (1, i)) (finProdFinEquiv (0, j)) = A 1 0 * B i j
+    exact TwoControl.kron_apply A B 1 i 0 j
+  · change (A ⊗ₖ B) (finProdFinEquiv (1, i)) (finProdFinEquiv (1, j)) = A 1 1 * B i j
+    exact TwoControl.kron_apply A B 1 i 1 j
 
 private lemma blockify_blockDiag2 (P₀ P₁ : Square 2) :
     blockify (n := 2) (blockDiag2 P₀ P₁) =

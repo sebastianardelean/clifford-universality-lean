@@ -1,10 +1,17 @@
-import TwoControl.Clifford.Universal.GateSets
-import TwoControl.Clifford.Universal.CosineSineStep
-import TwoControl.DiagonalizationHelpers
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.LinearAlgebra.Matrix.Permutation
+module
+
+public import TwoControl.Clifford.Universal.GateSets
+public import TwoControl.Clifford.Universal.CosineSineStep
+public import TwoControl.DiagonalizationHelpers
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+
+@[expose] public section
+
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1200000
 
 namespace TwoControl
 namespace Clifford
@@ -127,8 +134,8 @@ theorem kron_right_one_four (U : Square 4) :
 theorem one_kron_four (U : Square 4) :
     (1 : Square 1) ⊗ₖ U = U := by
   ext i j
-  convert (TwoControl.kron_apply (A := (1 : Square 1)) (B := U) 0 i 0 j) using 1
-  simp
+  change ((1 : Square 1) ⊗ₖ U) (finProdFinEquiv (0, i)) (finProdFinEquiv (0, j)) = U i j
+  simpa using TwoControl.kron_apply (1 : Square 1) U 0 i 0 j
 
 theorem two_kron_one (U : Square 2) :
     U ⊗ₖ (1 : Square 1) = U := by
@@ -168,7 +175,7 @@ noncomputable def liftLowerUnitary (m : ℕ) (U : Square (2 ^ m)) :
 noncomputable def liftTopOneQubit (m : ℕ) (U : Square 2) : Square (2 ^ (m + 1)) :=
   castSquare (two_mul_pow_eq_pow_succ m) (U ⊗ₖ (1 : Square (2 ^ m)))
 
-private noncomputable def topTwoPlacement (m : ℕ) : TwoQubitPlacement (m + 2) :=
+noncomputable def topTwoPlacement (m : ℕ) : TwoQubitPlacement (m + 2) :=
   { first := 0
     second := 1
     distinct := by simp
@@ -176,7 +183,11 @@ private noncomputable def topTwoPlacement (m : ℕ) : TwoQubitPlacement (m + 2) 
     right := 2 ^ m
     dimension_eq := by
       simpa using four_mul_pow_eq_pow_add_two m
-    permutation := Equiv.refl _ }
+    permutation := Equiv.refl _
+    left_power_of_two := ⟨0, by simp⟩
+    right_power_of_two := ⟨m, rfl⟩
+    permutation_refl := rfl
+    shape := .top m }
 
 /-- Embed a two-qubit gate on the top two wires, leaving the remaining `m`
 qubits untouched. -/
@@ -356,7 +367,7 @@ theorem general_cosine_sine_step_exists {n : ℕ} (hn : 1 ≤ n)
     let Delta : Square N := Matrix.diagonal fun i => (eigVals i : ℂ)
     have hHdiag : Q0 * H * Q0† = Delta := by
       dsimp [Q0, Q0u, Ueig, H, Delta, eigVals]
-      simpa [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
+      simpa [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, H, Function.comp_def] using
         hHherm.conjStarAlgAut_star_eigenvectorUnitary
     let A0 : Square N := A * Q0†
     let C0 : Square N := C * Q0†
@@ -383,7 +394,7 @@ theorem general_cosine_sine_step_exists {n : ℕ} (hn : 1 ≤ n)
       have hdiag : (((‖WithLp.toLp 2 (A0.mulVec (Pi.single i 1))‖ ^ 2 : ℝ)) : ℂ) = (eigVals i : ℂ) := by
         have hinner : inner ℂ (WithLp.toLp 2 (A0.mulVec (Pi.single i 1)))
             (WithLp.toLp 2 (A0.mulVec (Pi.single i 1))) = (A0† * A0) i i := by
-          simpa [Matrix.mulVec_single_one] using inner_matrix_col_col A0 A0 i i
+          simpa [Matrix.mulVec_single_one, Matrix.col, Matrix.transpose] using inner_matrix_col_col A0 A0 i i
         calc
           (((‖WithLp.toLp 2 (A0.mulVec (Pi.single i 1))‖ ^ 2 : ℝ)) : ℂ) = (A0† * A0) i i := by
             simpa [inner_self_eq_norm_sq_to_K] using hinner
@@ -396,7 +407,7 @@ theorem general_cosine_sine_step_exists {n : ℕ} (hn : 1 ≤ n)
       have hdiag : (((‖WithLp.toLp 2 (C0.mulVec (Pi.single i 1))‖ ^ 2 : ℝ)) : ℂ) = ((1 - eigVals i : ℝ) : ℂ) := by
         have hinner : inner ℂ (WithLp.toLp 2 (C0.mulVec (Pi.single i 1)))
             (WithLp.toLp 2 (C0.mulVec (Pi.single i 1))) = (C0† * C0) i i := by
-          simpa [Matrix.mulVec_single_one] using inner_matrix_col_col C0 C0 i i
+          simpa [Matrix.mulVec_single_one, Matrix.col, Matrix.transpose] using inner_matrix_col_col C0 C0 i i
         calc
           (((‖WithLp.toLp 2 (C0.mulVec (Pi.single i 1))‖ ^ 2 : ℝ)) : ℂ) = (C0† * C0) i i := by
             simpa [inner_self_eq_norm_sq_to_K] using hinner
@@ -592,7 +603,7 @@ theorem general_cosine_sine_step_exists {n : ℕ} (hn : 1 ≤ n)
     have hBnorm_sq_complex (i : Fin N) :
         (((‖WithLp.toLp 2 (Bcol i)‖ ^ 2 : ℝ)) : ℂ) = ((s i ^ 2 : ℝ) : ℂ) := by
       have hdiag : inner ℂ (WithLp.toLp 2 (Bcol i)) (WithLp.toLp 2 (Bcol i)) = (B1 * B1†) i i := by
-        simpa [Bcol, Matrix.mulVec_single_one] using inner_matrix_col_col B1† B1† i i
+        simpa [Bcol, Matrix.mulVec_single_one, Matrix.col, Matrix.transpose] using inner_matrix_col_col B1† B1† i i
       have hnormsq : (((‖WithLp.toLp 2 (Bcol i)‖ ^ 2 : ℝ)) : ℂ) = (B1 * B1†) i i := by
         simpa [inner_self_eq_norm_sq_to_K] using hdiag
       calc
@@ -602,7 +613,7 @@ theorem general_cosine_sine_step_exists {n : ℕ} (hn : 1 ≤ n)
     have hDnorm_sq_complex (i : Fin N) :
         (((‖WithLp.toLp 2 (Dcol i)‖ ^ 2 : ℝ)) : ℂ) = ((c i ^ 2 : ℝ) : ℂ) := by
       have hdiag : inner ℂ (WithLp.toLp 2 (Dcol i)) (WithLp.toLp 2 (Dcol i)) = (D1 * D1†) i i := by
-        simpa [Dcol, Matrix.mulVec_single_one] using inner_matrix_col_col D1† D1† i i
+        simpa [Dcol, Matrix.mulVec_single_one, Matrix.col, Matrix.transpose] using inner_matrix_col_col D1† D1† i i
       have hnormsq : (((‖WithLp.toLp 2 (Dcol i)‖ ^ 2 : ℝ)) : ℂ) = (D1 * D1†) i i := by
         simpa [inner_self_eq_norm_sq_to_K] using hdiag
       calc
@@ -626,21 +637,21 @@ theorem general_cosine_sine_step_exists {n : ℕ} (hn : 1 ≤ n)
       intro i j hij
       calc
         inner ℂ (WithLp.toLp 2 (Bcol i)) (WithLp.toLp 2 (Bcol j)) = (B1 * B1†) i j := by
-          simpa [Bcol, Matrix.mulVec_single_one] using inner_matrix_col_col B1† B1† i j
+          simpa [Bcol, Matrix.mulVec_single_one, Matrix.col, Matrix.transpose] using inner_matrix_col_col B1† B1† i j
         _ = 0 := by rw [hBGram]; simp [Sdiag, hij]
     have hDoff : ∀ ⦃i j : Fin N⦄, i ≠ j →
         inner ℂ (WithLp.toLp 2 (Dcol i)) (WithLp.toLp 2 (Dcol j)) = 0 := by
       intro i j hij
       calc
         inner ℂ (WithLp.toLp 2 (Dcol i)) (WithLp.toLp 2 (Dcol j)) = (D1 * D1†) i j := by
-          simpa [Dcol, Matrix.mulVec_single_one] using inner_matrix_col_col D1† D1† i j
+          simpa [Dcol, Matrix.mulVec_single_one, Matrix.col, Matrix.transpose] using inner_matrix_col_col D1† D1† i j
         _ = 0 := by rw [hDGram]; simp [Cdiag, hij]
     have hBDoff : ∀ ⦃i j : Fin N⦄, i ≠ j →
         inner ℂ (WithLp.toLp 2 (Bcol i)) (WithLp.toLp 2 (Dcol j)) = 0 := by
       intro i j hij
       calc
         inner ℂ (WithLp.toLp 2 (Bcol i)) (WithLp.toLp 2 (Dcol j)) = (B1 * D1†) i j := by
-          simpa [Bcol, Dcol, Matrix.mulVec_single_one] using inner_matrix_col_col B1† D1† i j
+          simpa [Bcol, Dcol, Matrix.mulVec_single_one, Matrix.col, Matrix.transpose] using inner_matrix_col_col B1† D1† i j
         _ = 0 := by
           have h := congrFun (congrFun hRightRel i) j
           have hdiag : (Cdiag * Sdiag) i j = 0 := by simp [Cdiag, Sdiag, hij]
@@ -650,7 +661,7 @@ theorem general_cosine_sine_step_exists {n : ℕ} (hn : 1 ≤ n)
       intro i j hij
       calc
         inner ℂ (WithLp.toLp 2 (Dcol i)) (WithLp.toLp 2 (Bcol j)) = (D1 * B1†) i j := by
-          simpa [Bcol, Dcol, Matrix.mulVec_single_one] using inner_matrix_col_col D1† B1† i j
+          simpa [Bcol, Dcol, Matrix.mulVec_single_one, Matrix.col, Matrix.transpose] using inner_matrix_col_col D1† B1† i j
         _ = 0 := by
           have h := congrFun (congrFun hRightRelT i) j
           have hdiag : (Sdiag * Cdiag) i j = 0 := by simp [Cdiag, Sdiag, hij]
@@ -756,12 +767,12 @@ theorem general_cosine_sine_step_exists {n : ℕ} (hn : 1 ≤ n)
     have hReqD : D1† = R0 * Cdiag := by
       ext r i
       calc
-        D1† r i = Dcol i r := by simpa [Dcol, Matrix.mulVec_single_one]
+        D1† r i = Dcol i r := by simpa [Dcol, Matrix.mulVec_single_one, Matrix.col, Matrix.transpose]
         _ = ((c i : ℂ) • (R0.mulVec (Pi.single i 1))) r := by
               simpa [Pi.smul_apply] using congrFun (hDcol i) r
         _ = (R0 * Cdiag) r i := by
           have hcol : (R0.mulVec (Pi.single i 1)) r = R0 r i := by
-            rw [Matrix.mulVec_single_one]
+            rw [Matrix.mulVec_single_one, Matrix.col, Matrix.transpose]
             rfl
           rw [Pi.smul_apply, hcol]
           simpa [Cdiag, mul_comm] using
@@ -769,12 +780,12 @@ theorem general_cosine_sine_step_exists {n : ℕ} (hn : 1 ≤ n)
     have hReqB : B1† = R0 * NegSdiag := by
       ext r i
       calc
-        B1† r i = Bcol i r := by simpa [Bcol, Matrix.mulVec_single_one]
+        B1† r i = Bcol i r := by simpa [Bcol, Matrix.mulVec_single_one, Matrix.col, Matrix.transpose]
         _ = ((-(s i : ℂ)) • (R0.mulVec (Pi.single i 1))) r := by
               simpa [Pi.smul_apply] using congrFun (hBcol i) r
         _ = (R0 * NegSdiag) r i := by
           have hcol : (R0.mulVec (Pi.single i 1)) r = R0 r i := by
-            rw [Matrix.mulVec_single_one]
+            rw [Matrix.mulVec_single_one, Matrix.col, Matrix.transpose]
             rfl
           rw [Pi.smul_apply, hcol]
           simpa [NegSdiag, mul_comm] using
@@ -1252,7 +1263,11 @@ theorem two_qubit_unitary_is_easy_gate (U : Square 4)
       left := 1
       right := 1
       dimension_eq := by decide
-      permutation := Equiv.refl _ }
+      permutation := Equiv.refl _
+      left_power_of_two := ⟨0, by simp⟩
+      right_power_of_two := ⟨0, by simp⟩
+      permutation_refl := rfl
+      shape := .top 0 }
   have hEmbed : IsEmbeddedTwoQubitGate 2 U U := by
     refine ⟨p, ?_⟩
     dsimp [p, TwoQubitPlacement.embed, TwoQubitPlacement.tensor, castSquare, reindexSquare]
@@ -1352,7 +1367,7 @@ private theorem finProdFinEquiv_cast_right_local {n p q : ℕ} (hpq : p = q)
   cases hpq
   rfl
 
-private theorem topTwoUnitary_eq_kron (m : ℕ) (U : Square 4) :
+theorem topTwoUnitary_eq_kron (m : ℕ) (U : Square 4) :
     topTwoUnitary m U = castSquare (four_mul_pow_eq_pow_add_two m) (U ⊗ₖ (1 : Square (2 ^ m))) := by
   rw [topTwoUnitary, topTwoPlacement, TwoQubitPlacement.embed, TwoQubitPlacement.tensor]
   rw [← castSquare_trans
@@ -1362,7 +1377,7 @@ private theorem topTwoUnitary_eq_kron (m : ℕ) (U : Square 4) :
   simpa using congrArg (castSquare (four_mul_pow_eq_pow_add_two m))
     (one_kron_any (U ⊗ₖ (1 : Square (2 ^ m))))
 
-private noncomputable def pairBlockEquiv (m : ℕ) :
+noncomputable def pairBlockEquiv (m : ℕ) :
     Fin 4 × Fin (2 ^ m) ≃ Fin (2 ^ (m + 2)) :=
   (@finProdFinEquiv 4 (2 ^ m)).trans (Equiv.cast (congrArg Fin (four_mul_pow_eq_pow_add_two m)))
 
@@ -1677,7 +1692,11 @@ private theorem liftTopOneQubit_isEmbedded (m : ℕ) (U : Square 2) :
       right := 2 ^ m
       dimension_eq := by
         simpa using two_mul_pow_eq_pow_succ m
-      permutation := Equiv.refl _ }
+      permutation := Equiv.refl _
+      left_power_of_two := ⟨0, by simp⟩
+      right_power_of_two := ⟨m, rfl⟩
+      permutation_refl := rfl
+      shape := .top m }
   left
   refine ⟨p, ?_⟩
   calc
@@ -2048,6 +2067,11 @@ noncomputable def lowerLiftPermutation (m : ℕ) (e : Fin (2 ^ m) ≃ Fin (2 ^ m
   ((Equiv.cast (congrArg Fin (two_mul_pow_eq_pow_succ m))).symm.trans (topTensorEquiv e)).trans
     (Equiv.cast (congrArg Fin (two_mul_pow_eq_pow_succ m)))
 
+theorem lowerLiftPermutation_refl (m : ℕ) :
+    lowerLiftPermutation m (Equiv.refl _) = Equiv.refl _ := by
+  ext i
+  simp [lowerLiftPermutation, topTensorEquiv]
+
 noncomputable def lowerOneQubitPlacement {m : ℕ} (p : OneQubitPlacement m) :
     OneQubitPlacement (m + 1) :=
   { target := ⟨p.target.1 + 1, Nat.succ_lt_succ p.target.2⟩
@@ -2056,7 +2080,13 @@ noncomputable def lowerOneQubitPlacement {m : ℕ} (p : OneQubitPlacement m) :
     dimension_eq :=
       (Nat.mul_assoc 2 p.left (2 * p.right)).trans
         ((congrArg (fun x => 2 * x) p.dimension_eq).trans (two_mul_pow_eq_pow_succ m))
-    permutation := lowerLiftPermutation m p.permutation }
+    permutation := lowerLiftPermutation m p.permutation
+    left_power_of_two := by
+      obtain ⟨k, hk⟩ := p.left_power_of_two
+      exact ⟨k + 1, by simp [hk, pow_succ, Nat.mul_comm]⟩
+    right_power_of_two := p.right_power_of_two
+    permutation_refl := by rw [p.permutation_refl, lowerLiftPermutation_refl]
+    shape := .lower p.shape }
 
 noncomputable def lowerTwoQubitPlacement {m : ℕ} (p : TwoQubitPlacement m) :
     TwoQubitPlacement (m + 1) :=
@@ -2072,7 +2102,13 @@ noncomputable def lowerTwoQubitPlacement {m : ℕ} (p : TwoQubitPlacement m) :
     dimension_eq :=
       (Nat.mul_assoc 2 p.left (4 * p.right)).trans
         ((congrArg (fun x => 2 * x) p.dimension_eq).trans (two_mul_pow_eq_pow_succ m))
-    permutation := lowerLiftPermutation m p.permutation }
+    permutation := lowerLiftPermutation m p.permutation
+    left_power_of_two := by
+      obtain ⟨k, hk⟩ := p.left_power_of_two
+      exact ⟨k + 1, by simp [hk, pow_succ, Nat.mul_comm]⟩
+    right_power_of_two := p.right_power_of_two
+    permutation_refl := by rw [p.permutation_refl, lowerLiftPermutation_refl]
+    shape := .lower p.shape }
 
 theorem liftLower_oneQubit_embed {m : ℕ} (p : OneQubitPlacement m) (U : Square 2) :
     liftLowerUnitary m (p.embed U) = (lowerOneQubitPlacement p).embed U := by
@@ -2101,7 +2137,6 @@ theorem liftLower_oneQubit_embed {m : ℕ} (p : OneQubitPlacement m) (U : Square
             rw [← castSquare_trans ((Nat.mul_assoc 2 p.left (2 * p.right)).symm)
               (lowerOneQubitPlacement p).dimension_eq ((1 : Square 2) ⊗ₖ p.tensor U)]
             rw [hTensor]
-            simp [lowerOneQubitPlacement]
     _ = (lowerOneQubitPlacement p).embed U := by
           rfl
 
@@ -2132,7 +2167,6 @@ theorem liftLower_twoQubit_embed {m : ℕ} (p : TwoQubitPlacement m) (U : Square
             rw [← castSquare_trans ((Nat.mul_assoc 2 p.left (4 * p.right)).symm)
               (lowerTwoQubitPlacement p).dimension_eq ((1 : Square 2) ⊗ₖ p.tensor U)]
             rw [hTensor]
-            simp [lowerTwoQubitPlacement]
     _ = (lowerTwoQubitPlacement p).embed U := by
           rfl
 

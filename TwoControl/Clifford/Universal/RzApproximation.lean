@@ -1,5 +1,9 @@
-import TwoControl.Clifford.Universal.Distance
-import TwoControl.Clifford.Universal.ProjectiveRzApproximation
+module
+
+public import TwoControl.Clifford.Universal.Distance
+public import TwoControl.Clifford.Universal.ProjectiveRzApproximation
+
+@[expose] public section
 
 namespace TwoControl
 namespace Clifford

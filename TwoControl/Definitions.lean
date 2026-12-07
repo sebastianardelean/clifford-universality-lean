@@ -1,4 +1,8 @@
-import TwoControl.Prelude
+module
+
+public import TwoControl.Prelude
+
+@[expose] public section
 
 open scoped ComplexOrder
 open Matrix
@@ -24,7 +28,7 @@ def ket1 : Vec 2 := ![0, 1]
 
 /-- `ketbra v w` is the matrix `|v⟩⟨w|`, i.e. the outer product `v * wᴴ`. -/
 noncomputable def ketbra (v w : Vec n) : Square n :=
-  Matrix.vecMulVec v (star w)
+  Matrix.of (fun i j => v i * star (w j))
 
 /-- Projector `|0⟩⟨0|` as a 2×2 matrix. -/
 noncomputable def proj0 : Square 2 := ketbra ket0 ket0

@@ -1,5 +1,9 @@
-import TwoControl.Clifford.Universal.GateSets
-import TwoControl.CosineSine.Statements
+module
+
+public import TwoControl.Clifford.Universal.GateSets
+public import TwoControl.CosineSine.Statements
+
+@[expose] public section
 
 namespace TwoControl
 namespace Clifford

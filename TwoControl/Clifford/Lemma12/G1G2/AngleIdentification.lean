@@ -1,5 +1,9 @@
-import TwoControl.Clifford.Lemma12.G1G2.Generators
-import TwoControl.Clifford.Lemma12.G1G2.SpectralForm
+module
+
+public import TwoControl.Clifford.Lemma12.G1G2.Generators
+public import TwoControl.Clifford.Lemma12.G1G2.SpectralForm
+
+@[expose] public section
 
 namespace TwoControl
 namespace Clifford
@@ -36,7 +40,7 @@ monic; concretely, `ℤ` is integrally closed in `ℚ`). -/
 private lemma not_isIntegral_half : ¬ IsIntegral ℤ ((1 : ℂ) / 2) := by
   intro h
   have hq : IsIntegral ℤ ((1 : ℚ) / 2) := by
-    refine (isIntegral_algebraMap_iff (FaithfulSMul.algebraMap_injective ℚ ℂ)).mp ?_
+    refine (isIntegral_algebraMap_iff (B := ℂ)).mp ?_
     simpa using h
   obtain ⟨z, hz⟩ :=
     IsIntegrallyClosed.algebraMap_eq_of_integral (R := ℤ) (K := ℚ) hq

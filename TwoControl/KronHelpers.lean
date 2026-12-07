@@ -1,5 +1,9 @@
-import TwoControl.BlockHelpers
-import TwoControl.DiagonalizationHelpers
+module
+
+public import TwoControl.BlockHelpers
+public import TwoControl.DiagonalizationHelpers
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix

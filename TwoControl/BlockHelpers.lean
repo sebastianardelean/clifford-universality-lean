@@ -1,6 +1,10 @@
-import TwoControl.Definitions
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import TwoControl.Definitions
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix
@@ -158,6 +162,9 @@ theorem blockify_injective : Function.Injective (blockify (n := n)) :=
   ext i j
   simp [blockify, Matrix.reindex_apply,
     Matrix.conjTranspose_apply]
+
+@[simp] theorem blockify_star (M : Square (2 * n)) :
+    blockify (star M) = star (blockify M) := blockify_conjTranspose M
 
 theorem blockify_mem_unitaryGroup_iff (U : Square (2 * n)) :
     blockify U ∈ Matrix.unitaryGroup (Fin n ⊕ Fin n) ℂ ↔ U ∈ Matrix.unitaryGroup (Fin (2 * n)) ℂ := by

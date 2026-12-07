@@ -1,8 +1,15 @@
-import TwoControl.Clifford.Universal.ProjectiveDistance
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import TwoControl.Clifford.Universal.ProjectiveDistance
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
+
+set_option backward.isDefEq.respectTransparency false
 
 namespace TwoControl
 namespace Clifford
@@ -460,7 +467,7 @@ theorem trace_inequality {N : ℕ} (hN : 0 < N)
     rw [normalizedVec_inner_eq hN]
     rw [Matrix.conjTranspose_one, Matrix.one_mul, norm_mul, norm_inv, Complex.norm_natCast]
     simp [div_eq_mul_inv, mul_comm]
-  simpa [hxz, hxy, hyz, one_sub_sq_div_nat_eq] using hmain
+  simpa [hxz, hxy, hyz, one_sub_sq_div_nat_eq, div_eq_mul_inv, mul_pow, inv_pow] using hmain
 
 /-- Lemma 9 in `doc.tex`: errors of two multiplied unitary factors add. -/
 theorem hsDistance_mul_le {N : ℕ} (hN : 0 < N)
@@ -625,7 +632,7 @@ theorem hermitianEvolution_mem_unitaryGroup {N : ℕ}
     (A : Square N) (hA : A.IsHermitian) (t : ℝ) :
     hermitianEvolution A t ∈ Matrix.unitaryGroup (Fin N) ℂ := by
   have hself : IsSelfAdjoint A := by
-    simpa [Matrix.star_eq_conjTranspose] using hA
+    simpa [Matrix.star_eq_conjTranspose, Matrix.IsHermitian, IsSelfAdjoint] using hA
   have hscalar : (Complex.I * (t * Real.pi) : ℂ) ∈ skewAdjoint ℂ := by
     rw [skewAdjoint.mem_iff]
     simp
@@ -642,7 +649,7 @@ theorem continuous_hsDistance_right {N : ℕ} (U : Square N) :
     continuous_const.matrix_mul continuous_id
   have htrace : Continuous (fun V : Square N => Matrix.trace (U† * V)) := by
     unfold Matrix.trace
-    exact continuous_finset_sum Finset.univ (fun i _hi => hmul.matrix_elem i i)
+    exact continuous_finsetSum Finset.univ (fun i _hi => hmul.matrix_elem i i)
   exact (continuous_const.sub
     ((htrace.norm.pow 2).div_const ((N : ℝ) ^ 2))).sqrt
 

@@ -1,5 +1,9 @@
-import TwoControl.BlockHelpers
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+module
+
+public import TwoControl.BlockHelpers
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
+@[expose] public section
 
 open scoped ComplexOrder
 open Matrix

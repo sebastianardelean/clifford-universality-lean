@@ -1,10 +1,17 @@
-import TwoControl.BlockHelpers
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import Mathlib.Analysis.Matrix.Hermitian
-import Mathlib.Analysis.CStarAlgebra.Spectrum
-import Mathlib.LinearAlgebra.Complex.Module
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
+module
+
+public import TwoControl.BlockHelpers
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+public import Mathlib.Analysis.Matrix.Hermitian
+public import Mathlib.Analysis.CStarAlgebra.Spectrum
+public import Mathlib.LinearAlgebra.Complex.Module
+public import Mathlib.LinearAlgebra.Eigenspace.Matrix
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+
+@[expose] public section
+
+set_option maxSynthPendingDepth 32
 
 open scoped Matrix ComplexOrder ComplexStarModule
 open Matrix
@@ -227,7 +234,9 @@ theorem exists_unitary_mul_realDiagonal_of_orthogonal_cols
                 inner ℂ (WithLp.toLp 2 (M *ᵥ Pi.single i.1 1))
                   (WithLp.toLp 2 (M *ᵥ Pi.single j.1 1)) *
                 ((σ j.1 : ℂ)⁻¹) := by
-                  simp [Set.restrict_apply, v, inner_smul_left, inner_smul_right,
+                  change inner ℂ (((σ i.1 : ℂ)⁻¹) • _)
+                    (((σ j.1 : ℂ)⁻¹) • _) = _
+                  simp [inner_smul_left, inner_smul_right,
                     mul_assoc, mul_left_comm, mul_comm]
         _ = 0 := by rw [horth hij']; simp
   have hcard : Module.finrank ℂ (EuclideanSpace ℂ n) = Fintype.card n := by
@@ -302,7 +311,8 @@ theorem exists_unitary_mul_realDiagonal_of_gram_eq_diagonal
     calc
       inner ℂ (WithLp.toLp 2 (M *ᵥ Pi.single i 1))
           (WithLp.toLp 2 (M *ᵥ Pi.single j 1)) = (M† * M) i j := by
-            simpa [Matrix.mulVec_single_one] using inner_matrix_col_col M M i j
+            simpa [Matrix.mulVec_single_one, Matrix.col, Matrix.transpose] using
+              inner_matrix_col_col M M i j
       _ = (Matrix.diagonal (fun i => (diagVals i : ℂ))) i j := by rw [hGram]
       _ = 0 := by simp [Matrix.diagonal, hij]
   have hnorm : ∀ i, ‖WithLp.toLp 2 (M *ᵥ Pi.single i 1)‖ = Real.sqrt (diagVals i) := by
@@ -312,7 +322,8 @@ theorem exists_unitary_mul_realDiagonal_of_gram_eq_diagonal
       calc
         inner ℂ (WithLp.toLp 2 (M *ᵥ Pi.single i 1))
             (WithLp.toLp 2 (M *ᵥ Pi.single i 1)) = (M† * M) i i := by
-              simpa [Matrix.mulVec_single_one] using inner_matrix_col_col M M i i
+              simpa [Matrix.mulVec_single_one, Matrix.col, Matrix.transpose] using
+                inner_matrix_col_col M M i i
         _ = (Matrix.diagonal (fun j => (diagVals j : ℂ))) i i := by rw [hGram]
         _ = (diagVals i : ℂ) := by simp
     have hsq_complex : (((‖WithLp.toLp 2 (M *ᵥ Pi.single i 1)‖ ^ 2 : ℝ)) : ℂ) = (diagVals i : ℂ) := by
@@ -719,6 +730,8 @@ lemma unitary_diag2_exists (P : Square 2) (hP : P ∈ Matrix.unitaryGroup (Fin 2
         rw [Matrix.mulVec_single_one]
         ext j
         simp [Matrix.one_apply, Pi.single_apply]
+  have hconjU_apply (i : Fin 2) : U† *ᵥ ⇑(basis i) = Pi.single i 1 := by
+    simpa only [Matrix.star_eq_conjTranspose] using hstarU_apply i
   have hP_apply (i : Fin 2) : P *ᵥ ⇑(basis i) = ev i • ⇑(basis i) := by
     simpa [Matrix.toEuclideanLin, Matrix.ofLp_toLpLin] using
       congrArg WithLp.ofLp (hP_apply_basis' i)
@@ -731,12 +744,12 @@ lemma unitary_diag2_exists (P : Square 2) (hP : P ∈ Matrix.unitaryGroup (Fin 2
       intro j
       fin_cases j <;>
         simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply,
-          hU_apply, hstarU_apply, hP_apply, diag2]
+          hU_apply, hstarU_apply, hconjU_apply, hP_apply, diag2]
     · apply PiLp.ext
       intro j
       fin_cases j <;>
         simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply,
-          hU_apply, hstarU_apply, hP_apply, diag2]
+          hU_apply, hstarU_apply, hconjU_apply, hP_apply, diag2]
   have hP_diag : P = U * diag2 (ev 0) (ev 1) * U† := by
     have hUU : U * U† = 1 := by
       simpa [star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff] using hU

@@ -1,4 +1,8 @@
-import TwoControl.Clifford.Lemma12.G1G2.AxisRotation
+module
+
+public import TwoControl.Clifford.Lemma12.G1G2.AxisRotation
+
+@[expose] public section
 
 namespace TwoControl
 namespace Clifford

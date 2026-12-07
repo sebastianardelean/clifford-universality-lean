@@ -1,6 +1,10 @@
-import TwoControl.Clifford.Universal.Distance
-import TwoControl.Clifford.Universal.ProjectiveMainTheorem
-import TwoControl.Clifford.Universal.RzApproximation
+module
+
+public import TwoControl.Clifford.Universal.Distance
+public import TwoControl.Clifford.Universal.ProjectiveMainTheorem
+public import TwoControl.Clifford.Universal.RzApproximation
+
+@[expose] public section
 
 namespace TwoControl
 namespace Clifford

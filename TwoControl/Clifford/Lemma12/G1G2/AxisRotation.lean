@@ -1,12 +1,16 @@
-import TwoControl.Clifford.Lemma12.Common.HTCircuit
-import TwoControl.Clifford.Universal.Distance
-import Mathlib.Analysis.InnerProductSpace.EuclideanDist
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.RingTheory.RootsOfUnity.Complex
+module
+
+public import TwoControl.Clifford.Lemma12.Common.HTCircuit
+public import TwoControl.Clifford.Universal.Distance
+public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+
+@[expose] public section
 
 namespace TwoControl
 namespace Clifford
@@ -501,7 +505,7 @@ private theorem continuous_hsDistance_axisRotation
   have htrace :
       Continuous fun φ : ℝ => Matrix.trace ((axisRotation n α)† * axisRotation n φ) := by
     unfold Matrix.trace
-    exact continuous_finset_sum Finset.univ (fun i _hi => hmul.matrix_elem i i)
+    exact continuous_finsetSum Finset.univ (fun i _hi => hmul.matrix_elem i i)
   exact (continuous_const.sub ((htrace.norm.pow 2).div_const ((2 : ℝ) ^ 2))).sqrt
 
 theorem axisRotation_powers_dense
@@ -594,7 +598,7 @@ private theorem pauliVec_smul (c : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
 open scoped Matrix
 
 /-- Explicit coordinate cross product for 3D Euclidean space. -/
-private noncomputable def cross (u v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+noncomputable def cross (u v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   (EuclideanSpace.equiv (Fin 3) ℝ).symm ![
     u 1 * v 2 - u 2 * v 1,
     u 2 * v 0 - u 0 * v 2,
@@ -663,7 +667,7 @@ theorem pauliVec_mul_pauliVec (u v : EuclideanSpace ℝ (Fin 3)) :
                Fin.succ_zero_eq_one, Matrix.cons_val_two, Matrix.cons_val_one, Matrix.head_cons]
     ring_nf
     simp [Complex.I_sq]
-    ring
+
   · -- Case i=0, j=1
     simp only [Matrix.mul_apply, pauliVec, pauliX, pauliY, pauliZ,
                Matrix.add_apply, Matrix.smul_apply,
@@ -693,7 +697,7 @@ theorem pauliVec_mul_pauliVec (u v : EuclideanSpace ℝ (Fin 3)) :
                Fin.succ_zero_eq_one, Matrix.cons_val_two, Matrix.cons_val_one, Matrix.head_cons]
     ring_nf
     simp [Complex.I_sq]
-    ring
+
 
 set_option maxHeartbeats 800000 in
 /-- Multiplication law for su2Pair -/

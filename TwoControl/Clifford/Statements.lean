@@ -1,8 +1,12 @@
-import TwoControl.Clifford.Definitions
-import TwoControl.CosineSine.Statements
-import TwoControl.StateHelpers
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+module
+
+public import TwoControl.Clifford.Definitions
+public import TwoControl.CosineSine.Statements
+public import TwoControl.StateHelpers
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+
+@[expose] public section
 
 open Matrix
 

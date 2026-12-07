@@ -1,8 +1,12 @@
-import TwoControl.CosineSine.Definitions
-import TwoControl.Definitions
-import TwoControl.GateHelpers
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.Complex.Exponential
+module
+
+public import TwoControl.CosineSine.Definitions
+public import TwoControl.Definitions
+public import TwoControl.GateHelpers
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.Complex.Exponential
+
+@[expose] public section
 
 open Matrix
 

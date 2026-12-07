@@ -1,5 +1,10 @@
-import TwoControl.Clifford.Universal.GateSets
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+module
+
+public import TwoControl.Clifford.Universal.GateSets
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.Matrix.Normed
+
+@[expose] public section
 
 open Matrix
 

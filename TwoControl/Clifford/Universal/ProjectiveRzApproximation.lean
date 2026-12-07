@@ -1,4 +1,8 @@
-import TwoControl.Clifford.Lemma12.G1G2.ProjectiveRzApprox
+module
+
+public import TwoControl.Clifford.Lemma12.G1G2.ProjectiveRzApprox
+
+@[expose] public section
 
 namespace TwoControl
 namespace Clifford

@@ -1,5 +1,9 @@
-import TwoControl.KronHelpers
-import TwoControl.StateHelpers
+module
+
+public import TwoControl.KronHelpers
+public import TwoControl.StateHelpers
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix

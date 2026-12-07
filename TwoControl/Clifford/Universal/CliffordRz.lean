@@ -1,4 +1,8 @@
-import TwoControl.Clifford.Universal.RecursiveDecomposition
+module
+
+public import TwoControl.Clifford.Universal.RecursiveDecomposition
+
+@[expose] public section
 
 namespace TwoControl
 namespace Clifford

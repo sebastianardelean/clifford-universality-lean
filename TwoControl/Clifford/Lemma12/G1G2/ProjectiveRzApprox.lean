@@ -1,6 +1,10 @@
-import TwoControl.Clifford.Lemma12.G1G2.Orthogonality
-import TwoControl.Clifford.Universal.ProjectiveDistance
-import Mathlib.Topology.Algebra.Group.SubmonoidClosure
+module
+
+public import TwoControl.Clifford.Lemma12.G1G2.Orthogonality
+public import TwoControl.Clifford.Universal.ProjectiveDistance
+public import Mathlib.Topology.Algebra.Group.SubmonoidClosure
+
+@[expose] public section
 
 namespace TwoControl
 namespace Clifford

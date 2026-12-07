@@ -1,4 +1,8 @@
-import TwoControl.Clifford.Universal.GateSets
+module
+
+public import TwoControl.Clifford.Universal.GateSets
+
+@[expose] public section
 
 namespace TwoControl
 namespace Clifford

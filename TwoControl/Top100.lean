@@ -1,4 +1,8 @@
-import TwoControl.Clifford.Universal.MainTheorem
+module
+
+public import TwoControl.Clifford.Universal.MainTheorem
+
+@[expose] public section
 
 open Matrix
 

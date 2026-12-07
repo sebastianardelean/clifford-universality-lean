@@ -1,4 +1,8 @@
-import TwoControl.Clifford.Universal.EmbeddingHom
+module
+
+public import TwoControl.Clifford.Universal.EmbeddingHom
+
+@[expose] public section
 
 namespace TwoControl
 namespace Clifford
@@ -85,7 +89,7 @@ theorem eq_of_equivalent_right {N : ℕ} (d : ProjectiveDistanceMeasure N)
     d U V = d U W :=
   d.projective_invariance U U V W hU hU hV hW (GlobalPhaseEquivalent.refl U) hVW
 
-private theorem StarAlgHom.map_mem_unitaryGroup {M N : ℕ}
+theorem StarAlgHom.map_mem_unitaryGroup {M N : ℕ}
     (f : Square M →⋆ₐ[ℂ] Square N) {U : Square M}
     (hU : U ∈ Matrix.unitaryGroup (Fin M) ℂ) :
     f U ∈ Matrix.unitaryGroup (Fin N) ℂ := by
@@ -95,7 +99,7 @@ private theorem StarAlgHom.map_mem_unitaryGroup {M N : ℕ}
     _ = f (star U * U) := by rw [map_mul]
     _ = 1 := by rw [hU, map_one]
 
-private theorem StarAlgHom.map_globalPhaseEquivalent {M N : ℕ}
+theorem StarAlgHom.map_globalPhaseEquivalent {M N : ℕ}
     (f : Square M →⋆ₐ[ℂ] Square N) {U V : Square M}
     (hUV : GlobalPhaseEquivalent U V) :
     GlobalPhaseEquivalent (f U) (f V) := by
@@ -131,7 +135,7 @@ noncomputable def comap {M N : ℕ} (d : ProjectiveDistanceMeasure N)
       change star (f A) = f A
       rw [← map_star]
       have hAstar : star A = A := by
-        simpa [Matrix.star_eq_conjTranspose] using hA
+        simpa [Matrix.star_eq_conjTranspose, Matrix.IsHermitian] using hA
       rw [hAstar]
     obtain ⟨δ, hδ, hcont⟩ := d.continuity (f A) hfA t₀ ε hε
     refine ⟨δ, hδ, fun t ht ↦ ?_⟩

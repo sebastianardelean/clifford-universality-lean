@@ -1,7 +1,11 @@
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import TwoControl.BlockHelpers
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import TwoControl.BlockHelpers
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix
@@ -588,7 +592,7 @@ lemma kron_mulVec_two_two (A B : Square 2) (x y : Vec 2) :
   fin_cases i <;> simp [proj10, ketbra, ket0, ket1, Matrix.mulVec, dotProduct]
 
 def colMatrix (u v : Vec 2) : Square 2 :=
-  ![![u 0, v 0], ![u 1, v 1]]
+  Matrix.of ![![u 0, v 0], ![u 1, v 1]]
 
 lemma colMatrix_mulVec (u v x : Vec 2) :
     (colMatrix u v).mulVec x = x 0 • u + x 1 • v := by
@@ -623,6 +627,7 @@ lemma colMatrix_unitary_of_orthonormal (u v : Vec 2)
   have hvu' : star (v 0) * u 0 + star (v 1) * u 1 = (0 : ℂ) := by
     simpa [dotProduct, Fin.sum_univ_two] using hvu
   rw [Matrix.mem_unitaryGroup_iff']
+  rw [Matrix.star_eq_conjTranspose]
   ext i j
   fin_cases i <;> fin_cases j
   · simpa [colMatrix, Matrix.mul_apply, Fin.sum_univ_two] using hu''
